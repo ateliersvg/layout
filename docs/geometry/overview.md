@@ -5,6 +5,18 @@ order: 20
 
 Geometry values are immutable and renderer-neutral. They do not render, mutate, or depend on SVG.
 
+## Conventions
+
+**The y axis points down**, matching SVG and Canvas. A consumer that needs y-up flips it in
+its own scale.
+
+**A zero-sized rectangle is a valid state** and returns empty geometry rather than an error.
+Negative dimensions are rejected.
+
+**The CSS vocabulary is borrowed, not implemented.** `Alignment::Stretch` stretches
+unconditionally, fraction tracks ignore content, and percentage padding resolves against the
+matching axis rather than the inline size.
+
 ## Value Types
 
 - `Point`: x/y coordinate.

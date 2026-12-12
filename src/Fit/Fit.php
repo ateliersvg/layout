@@ -15,8 +15,7 @@ final readonly class Fit
         // Zero in, zero out. A collapsed panel, an empty list or a track that
         // received no space are ordinary states, not caller mistakes, so they
         // travel through the stack without an exception. Returning early also
-        // keeps the ratios below from dividing by zero and seeding a NaN that
-        // would spread silently into output coordinates.
+        // keeps the ratios below from dividing by zero, which throws.
         if (0.0 === $source->width || 0.0 === $source->height) {
             return self::anchored(new Size(0.0, 0.0), $target, $anchor);
         }

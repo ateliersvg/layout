@@ -25,10 +25,8 @@ use PHPUnit\Framework\TestCase;
  * percentage of nothing are ordinary states, not caller mistakes. They travel
  * through the stack without an exception and produce empty geometry.
  *
- * The point is not that nothing crashes: it is that nothing produces NaN. A
- * division by a zero dimension does not raise, it seeds a NaN that spreads
- * through every later computation and surfaces at the far end as coordinates
- * no renderer can draw, arbitrarily far from its cause.
+ * Every primitive guards its divisions: dividing by a zero dimension throws a
+ * DivisionByZeroError, which would turn an empty state into a crash.
  */
 #[CoversClass(Fit::class)]
 #[CoversClass(Grid::class)]
@@ -87,7 +85,7 @@ final class ZeroSizeTest extends TestCase
     }
 
     #[DataProvider('degenerateFits')]
-    public function testFitNeverDividesItselfIntoNaN(Size $source, Rect $target): void
+    public function testFitStaysFiniteOnDegenerateSizes(Size $source, Rect $target): void
     {
         foreach (FitMode::cases() as $mode) {
             self::assertDrawable(Fit::rect($source, $target, $mode), $mode->name);
@@ -107,7 +105,6 @@ final class ZeroSizeTest extends TestCase
     private static function assertDrawable(Rect $rect, string $context = ''): void
     {
         foreach (['x' => $rect->x, 'y' => $rect->y, 'width' => $rect->width, 'height' => $rect->height] as $name => $value) {
-            self::assertFalse(is_nan($value), sprintf('%s is NaN %s', $name, $context));
             self::assertTrue(is_finite($value), sprintf('%s is not finite %s', $name, $context));
         }
     }
